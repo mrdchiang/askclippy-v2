@@ -31,6 +31,23 @@
   --mono: "SF Mono", "Fira Code", Consolas, monospace;
   --radius: 8px;
 }
+[data-theme="dark"] {
+  --color-bg: #0f1724;
+  --color-heading: #e2e8f0;
+  --color-accent: #7c6ff7;
+  --color-accent-glow: rgba(124, 111, 247, 0.15);
+  --color-body: #94a3b8;
+  --color-border: #243044;
+  --bg: var(--color-bg);
+  --surface: #1a2332;
+  --elevated: #1e293b;
+  --border: var(--color-border);
+  --text: var(--color-heading);
+  --text-sec: var(--color-body);
+  --text-muted: #64748b;
+  --accent: var(--color-accent);
+  --accent-glow: var(--color-accent-glow);
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{font-family:var(--font);font-weight:var(--font-weight);font-size:14px;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
@@ -80,6 +97,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[r
 .badge-high{background:#fff7ed;color:var(--high)}
 .badge-med{background:#fefce8;color:var(--medium)}
 .badge-good{background:#f0fdf4;color:var(--good)}
+[data-theme="dark"] .badge-crit{background:#451a1a;color:#ef4444}
+[data-theme="dark"] .badge-high{background:#451a0a;color:#f97316}
+[data-theme="dark"] .badge-med{background:#3d3010;color:#eab308}
+[data-theme="dark"] .badge-good{background:#0d2e1a;color:#22c55e}
+[data-theme="dark"] .input-area button:hover{background:#6d5cf7}
+[data-theme="dark"] .how-i-found .fallback-notice{background:#2d1a00;color:#f97316}
 
 /* ── Animated Clippy ───────────────────────────────────── */
 .clippy-dock{display:contents}
@@ -229,6 +252,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[r
   <div class="logo">📎</div>
   <h1>AskClippy</h1>
   <span class="sub">Ask your infrastructure anything</span>
+  <button id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode" style="background:none;border:1px solid var(--border);border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;line-height:1;margin-left:8px;color:var(--text);transition:all .15s;flex-shrink:0" onclick="toggleTheme()">🌓</button>
 </div>
 <div class="main">
   <div class="sidebar" id="sidebar">
@@ -1636,6 +1660,22 @@ function clippyRandom() {
     clippyTap();
   }
 }
+
+// ═══════════════════════════════════════════════════════════
+//  THEME TOGGLE — Dark/Light with localStorage persistence
+// ═══════════════════════════════════════════════════════════
+(function() {
+  var THEME_KEY = 'askclippy-theme';
+  var saved = localStorage.getItem(THEME_KEY);
+  if (saved) document.documentElement.setAttribute('data-theme', saved);
+
+  window.toggleTheme = function() {
+    var current = document.documentElement.getAttribute('data-theme');
+    var next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem(THEME_KEY, next);
+  };
+})();
 
 // ═══════════════════════════════════════════════════════════
 //  INIT
