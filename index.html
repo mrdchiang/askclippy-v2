@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' 'unsafe-inline' https://mrdchiang.github.io; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:11434 file: https://mrdchiang.github.io; object-src 'none'; base-uri 'self'; form-action 'self';">
+<title>AskClippy — Ask Your Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-bg: #ffffff;
+  --color-heading: #061b31;
+  --color-accent: #533afd;
+  --color-accent-glow: rgba(83, 58, 253, 0.10);
+  --color-body: #64748d;
+  --color-border: #e5edf5;
+  --bg: var(--color-bg);
+  --surface: #f8fafd;
+  --elevated: #ffffff;
+  --border: var(--color-border);
+  --text: var(--color-heading);
+  --text-sec: var(--color-body);
+  --text-muted: #94a3b8;
+  --accent: var(--color-accent);
+  --accent-glow: var(--color-accent-glow);
+  --critical: #dc2626; --high: #ea580c; --medium: #ca8a04; --good: #16a34a;
+  --font: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-weight: 300;
+  --mono: "SF Mono", "Fira Code", Consolas, monospace;
+  --radius: 8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);font-weight:var(--font-weight);font-size:14px;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
+.header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 24px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.header .logo{width:32px;height:32px;border-radius:6px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+.header h1{font-size:18px;font-weight:700}
+.header .sub{color:var(--text-muted);font-size:12px;margin-left:auto}
+.main{flex:1;display:flex;overflow:hidden}
+.sidebar{width:280px;background:var(--surface);border-right:1px solid var(--border);padding:16px;overflow-y:auto;flex-shrink:0}
+.sidebar h3{font-size:12px;text-transform:uppercase;color:var(--text-muted);letter-spacing:.05em;margin-bottom:8px}
+.sidebar .stat{background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:8px}
+.sidebar .stat .val{font-size:20px;font-weight:700}
+.sidebar .stat .lbl{font-size:11px;color:var(--text-muted)}
+.sidebar .section{margin-bottom:16px}
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0}
+.messages{flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:85%;padding:14px 18px;border-radius:var(--radius);line-height:1.6;font-size:14px}
+.msg.user{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.ai{background:var(--elevated);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.ai .label{font-size:11px;color:var(--text-muted);margin-bottom:6px}
+.msg.ai .answer{white-space:pre-wrap}
+.msg.ai .sources{margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-sec)}
+.msg.ai .sources .src{display:inline-block;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 6px;margin:2px;font-size:11px;font-family:var(--mono)}
+.placeholder{text-align:center;padding:60px 20px;color:var(--text-muted)}
+.placeholder .icon{font-size:48px;margin-bottom:12px}
+.placeholder h2{color:var(--text-sec);font-size:18px;margin-bottom:8px}
+.placeholder .examples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.placeholder .examples button{background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);color:var(--text-sec);padding:8px 14px;font-size:13px;cursor:pointer;transition:all .15s}
+.placeholder .examples button:hover{border-color:var(--accent);color:var(--text)}
+.upload-bar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:12px;flex-shrink:0;font-size:13px}
+.upload-bar label{padding:6px 12px;border:1px dashed var(--border);border-radius:var(--radius);color:var(--text-muted);cursor:pointer;transition:all .15s;font-size:12px}
+.upload-bar label:hover{border-color:var(--accent);color:var(--text-sec)}
+.upload-bar .file-info{color:var(--text-muted);font-size:12px;flex:1}
+.upload-bar .status{font-size:12px;font-weight:600}
+.upload-bar .status.loaded{color:var(--good)}
+.upload-bar .status.processing{color:var(--medium)}
+.input-area{background:var(--surface);border-top:1px solid var(--border);padding:16px 24px;display:flex;gap:12px;flex-shrink:0}
+.input-area input{flex:1;background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:12px 16px;font-size:14px;font-family:inherit}
+.input-area input:focus{outline:none;border-color:var(--accent)}
+.input-area button{background:var(--accent);border:none;border-radius:var(--radius);color:#fff;padding:12px 20px;font-weight:600;font-size:14px;cursor:pointer;transition:background .15s}
+.input-area button:hover{background:#4338ca}
+.input-area button:disabled{opacity:0.5;cursor:not-allowed}
+.messages,.input-area input{min-width:0}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,[role="button"]:focus-visible{outline:2px solid #8b7cf7;outline-offset:3px}
+.badge{display:inline-block;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:600}
+.badge-crit{background:#fef2f2;color:var(--critical)}
+.badge-high{background:#fff7ed;color:var(--high)}
+.badge-med{background:#fefce8;color:var(--medium)}
+.badge-good{background:#f0fdf4;color:var(--good)}
+
+/* ── Animated Clippy ───────────────────────────────────── */
+.clippy-dock{display:contents}
+.clippy-corner{position:fixed;bottom:120px;right:40px;z-index:1000;cursor:pointer;opacity:0.92;filter:drop-shadow(0 0 20px var(--accent-glow))}
+.clippy-svg{display:block;width:88px;height:110px}
+
+/* ── Hover ── */
+.clippy-corner:hover{filter:drop-shadow(0 0 40px var(--accent-glow)) brightness(1.15);opacity:1}
+.clippy-corner:hover .clippy-svg{transform:scale(1.1);transition:transform .2s cubic-bezier(0.34,1.56,0.64,1)}
+
+/* ── Floating idle (smooth bob + shadow pulse) ── */
+.clippy-corner.idle{animation:clippy-float 3s ease-in-out infinite}
+@keyframes clippy-float{0%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}60%{transform:translateY(-3px)}}
+
+/* ── Thinking: frantic bounce + color pulse ── */
+.clippy-corner.thinking{animation:clippy-think 0.3s ease-in-out infinite alternate}
+@keyframes clippy-think{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-16px) scale(1.08)}}
+.clippy-corner.thinking .clippy-glow{opacity:0.5;animation:glow-pulse 0.4s ease-in-out infinite alternate}
+
+/* ── Excited: rapid fire wiggle ── */
+.clippy-corner.excited{animation:clippy-excite 0.15s ease-in-out 10}
+@keyframes clippy-excite{0%,100%{transform:translateY(0) scale(1)}25%{transform:translateY(-10px) scale(1.12) rotate(-4deg)}50%{transform:translateY(-4px) scale(1.05)}75%{transform:translateY(-14px) scale(1.15) rotate(3deg)}}
+
+/* ── Confused: head tilt + wobble ── */
+.clippy-corner.confused{animation:clippy-wobble 0.5s ease-in-out 3}
+@keyframes clippy-wobble{0%,100%{transform:translateX(0) rotate(0deg)}20%{transform:translateX(-6px) rotate(-5deg)}40%{transform:translateX(6px) rotate(4deg)}60%{transform:translateX(-4px) rotate(-3deg)}80%{transform:translateX(4px) rotate(2deg)}}
+
+/* ── Sad: droop ── */
+.clippy-corner.sad{animation:clippy-droop 0.8s ease-in-out 2}
+@keyframes clippy-droop{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(8px) scale(0.93)}}
+
+/* ── Celebrate: super bounce + glow ── */
+.clippy-corner.celebrate{animation:clippy-bounce-happy 0.2s ease-in-out 8}
+/* ── Speech bubble ── */
+.clippy-bubble{position:fixed;bottom:170px;right:142px;background:var(--elevated);border:1px solid var(--accent);border-radius:16px;padding:14px 20px;font-size:14px;max-width:320px;color:var(--text);z-index:999;box-shadow:0 4px 24px rgba(0,0,0,0.08),0 0 30px var(--accent-glow);transition:opacity .3s ease,transform .3s cubic-bezier(0.34,1.56,0.64,1);line-height:1.6;font-weight:500}
+.clippy-bubble::after{content:'';position:absolute;bottom:18px;border:7px solid transparent}
+.clippy-bubble.bubble-left::after{right:-14px;border-left-color:var(--accent)}
+.clippy-bubble.bubble-right::after{left:-14px;border-right-color:var(--accent)}
+.clippy-bubble.hidden{opacity:0;pointer-events:none;transform:translateY(20px) scale(0.85)}
+.clippy-bubble:not(.hidden){animation:clippy-bubble-pop 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes clippy-bubble-pop{0%{opacity:0;transform:translateY(16px) scale(0.7)}100%{opacity:1;transform:translateY(0) scale(1)}}
+
+/* ── Bigger on desktop ── */
+@media(min-width:769px){.clippy-corner{bottom:140px;right:50px}.clippy-svg{width:120px;height:150px}.clippy-bubble{bottom:218px;right:186px;font-size:15px;max-width:360px}}
+
+/* ── Mobile ── */
+.clippy-corner{cursor:grab}.clippy-corner:active{cursor:grabbing}.clippy-corner.dragging{transition:none!important;opacity:0.8}
+.clippy-corner.dramatic{animation:clippy-dramatic 0.8s ease-in-out 1}
+@keyframes clippy-dramatic{0%{transform:scale(1) rotate(0deg)}15%{transform:scale(1.3) rotate(-10deg) translateY(-20px)}30%{transform:scale(1.4) rotate(5deg) translateY(-30px)}50%{transform:scale(1.5) rotate(0deg) translateY(-40px)}70%{transform:scale(1.3) rotate(-5deg) translateY(-20px)}100%{transform:scale(1) rotate(0deg) translateY(0)}}
+.clippy-corner.stretch{animation:clippy-stretch 1.5s ease-in-out 1}
+@keyframes clippy-stretch{0%{transform:scale(0.3) translateY(40px) rotate(10deg);opacity:0}30%{transform:scale(0.8) translateY(-10px) rotate(-3deg);opacity:0.8}50%{transform:scale(1.15) translateY(-5px) rotate(1deg);opacity:1}70%{transform:scale(0.95) translateY(2px) rotate(0deg)}100%{transform:scale(1) translateY(0) rotate(0deg)}}
+.clippy-corner.dramatic .clippy-svg{filter:drop-shadow(0 0 30px var(--accent-glow)) brightness(1.3)}
+.clippy-corner:hover .clippy-float-tip{opacity:1;transform:translateY(-10px)}
+.clippy-float-tip{position:absolute;bottom:30px;left:-120px;top:auto;right:auto;transform:none;background:var(--elevated);border:1px solid var(--accent);border-radius:12px;padding:6px 12px;font-size:11px;color:var(--text);white-space:nowrap;opacity:0;transition:all .3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
+.clippy-float-tip::after{content:'';position:absolute;top:50%;right:-8px;left:auto;transform:translateY(-50%);border:6px solid transparent;border-left-color:var(--accent)}
+@media(max-width:768px){
+  .sidebar{display:none}
+  .header{padding:12px 16px}
+  .header .sub{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .main,.chat-area{width:100%;min-width:0}
+  .upload-bar{padding:10px 16px;flex-wrap:wrap;gap:8px}
+  .src-selector{width:100%;min-width:0}
+  .src-selector select{flex:1;min-width:0;max-width:100%}
+  .upload-bar label{margin-left:0!important}
+  .upload-bar .file-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .messages{padding:16px}
+  .placeholder{padding:36px 0}
+  .placeholder .icon{font-size:38px}
+  .placeholder h2{font-size:17px}
+  .placeholder .examples{gap:8px}
+  .placeholder .examples button{max-width:100%;white-space:normal}
+  .prompt-chips{margin:8px 0 0;justify-content:center}
+  .prompt-chips .chip{white-space:normal;text-align:center}
+  .input-area{padding:12px 16px;gap:8px}
+  .input-area input{padding:12px}
+  .input-area button{padding:12px 16px}
+  .msg{max-width:100%}
+  .clippy-dock{display:flex;align-items:flex-end;gap:12px;min-height:98px;padding:0 12px 8px 16px;flex-shrink:0}
+  .clippy-corner{position:relative;inset:auto;flex:0 0 72px}
+  .clippy-svg{width:72px;height:90px}
+  .clippy-corner:hover{filter:drop-shadow(0 0 20px var(--accent-glow))}
+  .clippy-bubble{position:relative;inset:auto;max-width:none;margin:0 0 8px;min-width:0;flex:1;font-size:12px}
+  .clippy-bubble.hidden{display:block;visibility:hidden}
+  .clippy-bubble::after{bottom:18px;right:-14px;left:auto;border-left-color:var(--accent);border-right-color:transparent}
+}
+
+/* ── Sparkles that actually drift ── */
+.clippy-sparkles{position:absolute;top:-8px;left:35%;font-size:16px;opacity:0;transition:opacity .3s;pointer-events:none}
+.clippy-corner.idle .clippy-sparkles{opacity:0.2;animation:sparkle-dance 4s ease-in-out infinite}
+.clippy-corner.excited .clippy-sparkles{opacity:1;animation:sparkle-burst 0.7s ease-out forwards}
+.clippy-corner.celebrate .clippy-sparkles{opacity:1;animation:sparkle-rain 0.4s linear infinite}
+@keyframes sparkle-dance{0%,100%{transform:translate(0,0);opacity:0}15%{transform:translate(-8px,-12px);opacity:0.25}30%{transform:translate(6px,-25px);opacity:0.15}50%{transform:translate(-4px,-35px);opacity:0.08}70%{transform:translate(10px,-20px);opacity:0.03}}
+@keyframes sparkle-burst{0%{transform:translate(0,0) scale(0.5);opacity:0}25%{transform:translate(-10px,-20px) scale(1.3);opacity:1}50%{transform:translate(8px,-35px) scale(0.8);opacity:0.7}100%{transform:translate(0,-50px) scale(0.3);opacity:0}}
+@keyframes sparkle-rain{0%{transform:translate(0,0) scale(0.4);opacity:0}10%{transform:translate(-12px,-15px) scale(1.1);opacity:1}30%{transform:translate(10px,-35px) scale(0.7);opacity:0.8}60%{transform:translate(-8px,-55px) scale(0.4);opacity:0.3}100%{transform:translate(4px,-70px) scale(0.1);opacity:0}}
+
+/* ── Sweat drops that animate ── */
+.clippy-dropsweat{position:absolute;top:2px;right:2px;font-size:16px;opacity:0;transition:opacity .3s;pointer-events:none}
+.clippy-corner.confused .clippy-dropsweat{opacity:1;animation:sweat-fall 0.8s ease-in-out infinite}
+.clippy-corner.sad .clippy-dropsweat{opacity:1;animation:sweat-fall 1.2s ease-in-out infinite}
+.clippy-corner.shake .clippy-dropsweat{opacity:1;animation:sweat-fall 0.35s ease-in-out infinite}
+@keyframes sweat-fall{0%,100%{transform:translate(0,0) rotate(0deg)}30%{transform:translate(3px,6px) rotate(8deg)}60%{transform:translate(-2px,12px) rotate(-4deg)}80%{transform:translate(1px,3px) rotate(2deg)}}
+
+/* ── Confetti ── */
+.clippy-confetti{position:absolute;top:-10px;left:50%;pointer-events:none;z-index:999;opacity:0}
+.clippy-corner.celebrate .clippy-confetti{opacity:1}
+.confetti-piece{position:absolute;width:6px;height:6px;border-radius:2px;animation:confetti-fall 1s ease-out forwards}
+@keyframes confetti-fall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}100%{transform:translateY(80px) rotate(720deg) scale(0.3);opacity:0}}
+
+/* ── Data Source Selector ── */
+.src-selector{display:flex;align-items:center;gap:8px}
+.src-selector select{background:var(--elevated);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.src-selector select:focus{outline:none;border-color:var(--accent)}
+.freshness{font-size:11px;color:var(--text-muted);display:flex;align-items:center;gap:4px}
+.freshness .dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.freshness .dot.live{background:var(--good);animation:pulse-dot 2s ease-in-out infinite}
+.freshness .dot.stale{background:var(--medium)}
+.freshness .dot.offline{background:var(--text-muted)}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── Prompt Chips ── */
+.prompt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 24px 0;flex-shrink:0}
+.prompt-chips .chip{background:var(--elevated);border:1px solid var(--border);border-radius:20px;color:var(--text-sec);padding:5px 14px;font-size:12px;font-family:inherit;cursor:pointer;transition:all .15s;white-space:nowrap}
+.prompt-chips .chip:hover{border-color:var(--accent);color:var(--text);background:var(--accent-glow)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important}
+}
+
+/* ── How I Found This ── */
+.how-i-found{margin-top:10px;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.how-i-found summary{background:var(--surface);padding:6px 12px;font-size:11px;color:var(--text-muted);cursor:pointer;user-select:none}
+.how-i-found summary:hover{color:var(--text-sec)}
+.how-i-found .filter-json{background:var(--bg);padding:10px 14px;font-size:11px;font-family:var(--mono);color:var(--text-sec);white-space:pre-wrap;max-height:200px;overflow-y:auto}
+.how-i-found .fallback-notice{background:#fff7ed;padding:8px 14px;font-size:11px;color:var(--high)}
+
+/* ── Source Citations ── */
+.cite-link{display:inline-flex;align-items:center;gap:3px;background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:2px 8px;margin:2px;font-size:11px;font-family:var(--mono);color:var(--accent);text-decoration:none;transition:all .15s}
+.cite-link:hover{background:var(--accent);color:#fff;text-decoration:none}
+.cite-link.cve-link::before{content:'🔗'}
+.cite-link.asset-link::before{content:'🖥'}
+.cite-link.remediation-link::before{content:'🔧'}
+
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">📎</div>
+  <h1>AskClippy</h1>
+  <span class="sub">Ask your infrastructure anything</span>
+</div>
+<div class="main">
+  <div class="sidebar" id="sidebar">
+    <div class="section">
+      <h3>Environment</h3>
+      <div class="stat"><div class="val" id="stat-assets">—</div><div class="lbl">Assets</div></div>
+      <div class="stat"><div class="val" id="stat-findings">—</div><div class="lbl">Active Findings</div></div>
+      <div class="stat"><div class="val" id="stat-cves">—</div><div class="lbl">CVEs</div></div>
+      <div class="stat"><div class="val" id="stat-health">—</div><div class="lbl">Endpoint Health</div></div>
+      <div class="stat"><div class="val" id="stat-gpo">—</div><div class="lbl">GPO Compliance</div></div>
+    </div>
+    <div class="section" style="margin-top:16px">
+      <h3>AI Mode</h3>
+      <div id="ai-mode-display" role="status" aria-live="polite" style="font-size:12px;background:var(--elevated);border:1px solid var(--border);border-radius:6px;padding:10px;line-height:1.6">
+        <div><span id="mode-icon">🔍</span> <span id="mode-label">Local Search</span></div>
+        <div style="color:var(--text-muted);margin-top:4px;font-size:11px" id="mode-detail">No AI API configured</div>
+        <div style="margin-top:6px;padding-top:6px;border-top:1px solid var(--border);font-size:11px;color:var(--good)">🌐 <span id="offline-badge">100% offline capable</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <h3>About</h3>
+      <p style="font-size:12px;color:var(--text-muted);line-height:1.5">
+        Drop a Vulnerability Scanner CSV or JSON file above to load your data.
+        Ask about assets, CVEs, compliance, or remediation status.
+      </p>
+      <p style="margin-top:8px;font-size:11px"><a href="debug.html" target="_blank" style="color:var(--accent);text-decoration:none;opacity:0.7">🔍 Debug Console</a></p>
+    </div>
+  </div>
+  <div class="chat-area">
+    <div class="upload-bar" id="uploadBar">
+      <div class="src-selector">
+        <span style="font-size:12px;color:var(--text-muted);white-space:nowrap">Data Source:</span>
+        <select id="dataSource" onchange="switchDataSource(this.value)">
+          <option value="snapshot">📸 Static Snapshot (knowledge-snapshot.md)</option>
+          <option value="upload">📂 Uploaded File</option>
+          <option value="live">🔄 Live Pipeline (cross-tool data)</option>
+        </select>
+        <span class="freshness" id="freshness" style="display:none"><span class="dot live"></span> <span id="freshnessLabel"></span></span>
+      </div>
+      <label for="fileInput" style="margin-left:auto">📂 Upload Scan Data</label>
+      <input type="file" id="fileInput" accept=".csv,.json" style="display:none" onchange="handleFileUpload(event)">
+      <span class="file-info" id="fileInfo">No file loaded</span>
+      <span class="status" id="uploadStatus"></span>
+    </div>
+    <div class="messages" id="messages">
+      <div class="placeholder" id="placeholder">
+        <div class="icon">📎</div>
+        <h2>Ask about your infrastructure</h2>
+        <p style="color:var(--text-muted)">Upload a scan file or use the built-in knowledge snapshot</p>
+        <div class="examples">
+          <button onclick="ask('Which assets have critical KEV vulnerabilities?')">Critical KEV CVEs</button>
+          <button onclick="ask('Show me the health status of all domain controllers')">DC health</button>
+          <button onclick="ask('What is our GPO compliance rate?')">GPO compliance</button>
+          <button onclick="ask('Which CVEs are exploited in the wild?')">Exploited CVEs</button>
+          <button onclick="ask('Executive summary of our security posture')">Executive summary</button>
+          <button onclick="ask('List assets with poor health scores')">Unhealthy assets</button>
+        </div>
+        <div class="prompt-chips" style="margin-top:14px">
+          <span style="font-size:11px;color:var(--text-muted);margin-right:4px">🔀 Cross-tool:</span>
+          <button type="button" class="chip" onclick="ask('Which KEV CVEs have been deployed but not yet verified?')">KEV deployed but unverified</button>
+          <button type="button" class="chip" onclick="ask('What is our overall remediation rate across all teams?')">Overall remediation rate</button>
+          <button type="button" class="chip" onclick="ask('Show me assets with EOL OS that have critical CVEs')">EOL OS + critical CVEs</button>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <input id="input" type="text" placeholder="Ask about your environment..." onkeydown="if(event.key==='Enter')send()">
+      <button id="sendBtn" onclick="send()">Ask</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Animated Clippy ──────────────────────────────── -->
+<div class="clippy-confetti" id="clippy-confetti"></div>
+<div class="clippy-dock" id="clippy-dock">
+<div class="clippy-bubble hidden" id="clippy-bubble"></div>
+<div class="clippy-corner hidden" id="clippy-corner" role="button" tabindex="0" aria-label="Ask Clippy for a suggestion" onclick="clippyRandom()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();clippyRandom()}" title="Double-click for drama!">
+  <div class="clippy-glow"></div>
+  <div class="clippy-float-tip">Ask Clippy</div>
+  <span class="clippy-sparkles">✨</span>
+  <span class="clippy-dropsweat">💦</span>
+  <span class="clippy-confetti-container"></span>
+  <svg class="clippy-svg" viewBox="0 0 120 150" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="clip-metal" x1="31" y1="20" x2="99" y2="132" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#f4f8ff"/>
+        <stop offset="0.22" stop-color="#a9b9cf"/>
+        <stop offset="0.48" stop-color="#dfe8f5"/>
+        <stop offset="0.72" stop-color="#71839e"/>
+        <stop offset="1" stop-color="#c4d2e5"/>
+      </linearGradient>
+      <linearGradient id="clip-highlight" x1="48" y1="22" x2="77" y2="124" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#ffffff" stop-opacity="0.9"/>
+        <stop offset="0.55" stop-color="#9fc4ff" stop-opacity="0.5"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity="0.15"/>
+      </linearGradient>
+      <radialGradient id="eye-white" cx="0" cy="0" r="1" gradientTransform="translate(59 42) rotate(58) scale(16)">
+        <stop stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#d8e2f0"/>
+      </radialGradient>
+      <filter id="eye-shadow" x="-30%" y="-30%" width="160%" height="170%">
+        <feDropShadow dx="0" dy="2" stdDeviation="1.5" flood-color="#020611" flood-opacity="0.55"/>
+      </filter>
+    </defs>
+
+    <ellipse class="clippy-shadow" cx="62" cy="139" rx="29" ry="5" fill="#000" opacity="0.28"/>
+
+    <!-- One continuous metal loop: unmistakably a paperclip, not a robot body. -->
+    <path d="M82 32C96 37 102 50 98 64L82 116C78 131 61 138 48 131C36 125 31 112 35 99L51 47C55 34 68 26 81 30C93 34 99 46 95 58L79 109C77 117 69 121 62 118C55 115 52 108 54 101L69 53"
+      stroke="#26364d" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+    <path d="M82 32C96 37 102 50 98 64L82 116C78 131 61 138 48 131C36 125 31 112 35 99L51 47C55 34 68 26 81 30C93 34 99 46 95 58L79 109C77 117 69 121 62 118C55 115 52 108 54 101L69 53"
+      stroke="url(#clip-metal)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M79 34C91 38 96 49 93 61L77 112C75 119 68 123 62 120"
+      stroke="url(#clip-highlight)" stroke-width="2.6" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Floating expressive eyes, closer to the classic assistant silhouette. -->
+    <g class="clippy-eyes" filter="url(#eye-shadow)">
+      <ellipse cx="59" cy="46" rx="11" ry="13" fill="url(#eye-white)" stroke="#34445c" stroke-width="2"/>
+      <ellipse cx="81" cy="47" rx="11" ry="13" fill="url(#eye-white)" stroke="#34445c" stroke-width="2"/>
+      <circle cx="62" cy="48" r="4.2" fill="#07101f"/>
+      <circle cx="84" cy="49" r="4.2" fill="#07101f"/>
+      <circle cx="60.5" cy="46.5" r="1.35" fill="#ffffff"/>
+      <circle cx="82.5" cy="47.5" r="1.35" fill="#ffffff"/>
+    </g>
+    <g class="clippy-brows" stroke="#dbe7f7" stroke-width="3" stroke-linecap="round" opacity="0.9">
+      <path d="M49 34Q58 29 67 33"/>
+      <path d="M73 34Q82 30 91 35"/>
+    </g>
+  </svg>
+</div>
+</div>
+
+<script src="./js/storage-fallback.js"></script>
+<script src="./js/askclippy-core.js"></script>
+<script>
+const { captureSection, classifyClippyReaction, extractKnowledgeStats, filterSuiteRecords, normalizeCveId, ollamaModelAvailable, parseCSVRecords, parseStructuredQuery, shouldUseOllama } = window.AskClippyCore;
+const { createLocalStorageAdapter } = window.AskClippyStorage;
+// ════ Storage Adapter — Dynamic Import from Launchpad ────────
+const storageAdapterPromise = (async function() {
+  try {
+    const module = await import('https://mrdchiang.github.io/launchpad/shared/storage-adapter.js');
+    const storage = module.storage || module.default;
+    if (!storage || typeof storage.readCollection !== 'function') {
+      throw new Error('Launchpad adapter does not expose the expected storage interface');
+    }
+    window.Storage = storage;
+    console.log('[AskClippy] Storage adapter loaded from launchpad');
+    return storage;
+  } catch(e) {
+    console.warn('[AskClippy] Storage adapter fetch failed, using localStorage fallback:', e.message);
+    const fallback = createLocalStorageAdapter(localStorage, console);
+    window.Storage = fallback;
+    return fallback;
+  }
+})();
+// ════ Contract Version Check ─────────────────────────────────(async function(){  var CV = 'security-tools:contract-version';  var VER = '2.0.0';  try {    var stored = await Storage.read(CV);    if (!stored) { await Storage.write(CV, VER); return; }    if (stored !== VER) {      var b = document.createElement('div');      b.style.cssText = 'background:#fff7ed;color:var(--high);padding:8px 16px;text-align:center;font-size:12px;font-family:monospace;cursor:pointer;z-index:99999;position:relative';      b.textContent = '⚠ Contract v' + VER + ' ≠ stored v' + stored + '. Some features may not work. Click to dismiss.';      b.onclick = async function(){ b.remove(); await Storage.write(CV, VER); };      document.body.insertBefore(b, document.body.firstChild);    }  } catch(e) {}})();
+// ════ Error Catcher ──────────────────────────────────────────
+(async function(){'use strict';const SK='security-tools:error-log',MX=200,TN=document.title||location.pathname.split('/').filter(Boolean).pop()||'Unknown';async function gl(){try{return JSON.parse(await Storage.read(SK)||'[]')}catch(e){return[]}}async function sl(l){try{while(l.length>MX)l.shift();await Storage.write(SK,JSON.stringify(l))}catch(e){try{while(l.length>50)l.shift();await Storage.write(SK,JSON.stringify(l))}catch(e2){}}}function ae(e){e.tool=TN;e.url=location.href;e.timestamp=new Date().toISOString();e.userAgent=navigator.userAgent;gl().then(function(l){l.push(e);return sl(l)}).catch(function(){})}
+window.onerror=function(m,s,l,c,err){ae({type:'runtime-error',message:String(m),source:s||'',line:l||0,col:c||0,stack:err&&err.stack?String(err.stack).slice(0,2000):''});return false};
+window.addEventListener('unhandledrejection',function(e){const r=e.reason;ae({type:'unhandled-rejection',message:String(r),stack:r&&r.stack?String(r.stack).slice(0,2000):''})});
+var oce=console.error;console.error=function(){try{var a=Array.prototype.slice.call(arguments);ae({type:'console-error',message:a.map(function(x){try{return typeof x==='object'?JSON.stringify(x,null,2).slice(0,500):String(x)}catch(e){return String(x)}}).join(' ').slice(0,2000),args:a.length})}catch(e){}return oce.apply(console,arguments)};
+window.__debugLog=function(m,d){ae({type:'manual',message:String(m),data:d?JSON.stringify(d).slice(0,1000):''})};
+console.log('['+TN+'] Error catcher active ✓');})();
+
+// ===== LOCAL STORAGE KEYS =====
+const KEYS = {
+  CONTRACT_VERSION_KEY:    'security-tools:contract-version',
+  ERROR_LOG:               'security-tools:error-log',
+  REMEDIATION_QUEUE:       'security-tools:remediation-queue',
+  VALIDATED_REMEDIATIONS:  'security-tools:validated-remediations',
+  VERIFIED_QUEUE:          'security-tools:verified-queue',
+  LAUNCHPAD_QUEUE:         'security-tools:launchpad-queue',
+  LAST_REMEDIATION:        'security-tools:last-remediation',
+  CLIPPY_POSITION:         'askclippy:clippy-position',
+  // Cross-tool pipeline keys (shared across apps)
+  IMPORTED_FINDINGS:       'security-tools:imported-findings',
+  IMPORTED_ASSETS:         'security-tools:imported-assets',
+  KEV_CATALOG:             'security-tools:kev-catalog',
+};
+
+const contractModulePromise = import('./js/shared/contract.js').catch(error => {
+  console.warn('[AskClippy] Shared contract unavailable; using guarded local reads:', error.message);
+  return null;
+});
+
+// Live pipeline data caching
+let liveFindings = [];
+let liveAssets = [];
+let liveRemediations = [];
+let liveVerifications = [];
+let liveLastUpdated = null;
+
+function uniqueNonEmpty(values) {
+  return [...new Set((values || []).map(v => String(v || '').trim()).filter(Boolean))];
+}
+function normalizeIdentityPart(value) {
+  return String(value || '').trim().toUpperCase();
+}
+
+function findingIdentityKey(finding) {
+  if (!finding) return '';
+  const existing = finding.findingId || finding.id;
+  if (existing !== undefined && existing !== null && existing !== '') return String(existing);
+  return [finding.cve, finding.asset || finding.hostname, finding.port || '', finding.pluginId || '', finding.check || finding.name || '']
+    .map(normalizeIdentityPart)
+    .join('|');
+}
+
+function isCanonicalRemediation(item) {
+  return !!(item && typeof item.cve === 'string' && item.cve &&
+    typeof item.name === 'string' && item.name &&
+    Array.isArray(item.assets) && item.assets.length > 0 &&
+    ['pending','queued','deployed','verified','failed','blocked','rolledBack'].includes(item.status));
+}
+
+async function readRemediationQueueForWrite() {
+  try {
+    const storage = await storageAdapterPromise;
+    const records = await storage.readCollection(KEYS.REMEDIATION_QUEUE);
+    return Array.isArray(records) ? records : null;
+  } catch(e) {
+    console.warn('AskClippy: remediation queue read failed; refusing to overwrite existing queue', e);
+    return null;
+  }
+}
+
+async function persistRemediationQueueSafely(queue, lastItem) {
+  try {
+    if (!Array.isArray(queue) || queue.some(item => !isCanonicalRemediation(item))) return false;
+    const storage = await storageAdapterPromise;
+    if (!await storage.writeCollection(KEYS.REMEDIATION_QUEUE, queue)) return false;
+    const stored = await storage.readCollection(KEYS.REMEDIATION_QUEUE);
+    if (!Array.isArray(stored) || stored.length !== queue.length) return false;
+    if (lastItem && !await storage.write(KEYS.LAST_REMEDIATION, lastItem)) return false;
+    return true;
+  } catch(e) {
+    console.warn('AskClippy: remediation queue write failed; source records were not changed', e);
+    return false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ASKCLIPPY — Talk to your VM data
+// ═══════════════════════════════════════════════════════════
+
+// ── Configuration ──────────────────────────────────────────
+const KNOWLEDGE_PATH = "knowledge-snapshot.md";
+
+// Local LLM (Ollama) — uncomment and set model name to use
+const USE_OLLAMA = true;
+const OLLAMA_URL = "http://localhost:11434/api/generate";
+const OLLAMA_MODEL = "phi3:mini"; // or "mistral", "codellama", "llama3.2"
+const OLLAMA_TIMEOUT_MS = 3000;
+const OLLAMA_TAGS_URL = "http://localhost:11434/api/tags";
+
+// const USE_OLLAMA = false;
+// const OLLAMA_URL = "http://localhost:11434/api/generate";
+// const OLLAMA_MODEL = "llama3.2";
+
+let knowledge = "";
+let uploadedData = null; // raw parsed upload data
+let uploadedKnowledge = "";
+let ollamaState = USE_OLLAMA ? "checking" : "disabled";
+const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+const MAX_UPLOAD_RECORDS = 50000;
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// ── Load knowledge snapshot ───────────────────────────────
+async function loadKnowledge() {
+  try {
+    const resp = await fetch(KNOWLEDGE_PATH);
+    if (!resp.ok) throw new Error("Not found");
+    knowledge = await resp.text();
+    window._snapshotKnowledge = knowledge;  // cache for switching back
+    extractStats(knowledge);
+    updateModeDisplay();
+    updateFreshnessIndicator();
+    clippySay("Loaded environment knowledge. Ask me anything!");
+  } catch(e) {
+    knowledge = "";
+    window._snapshotKnowledge = "";
+    clippySay("No knowledge file found. Upload a scan or switch to Live Pipeline!");
+  }
+}
+
+function extractStats(md) {
+  const stats = extractKnowledgeStats(md);
+  document.getElementById("stat-assets").textContent = stats.assets === null ? "—" : stats.assets;
+  document.getElementById("stat-findings").textContent = stats.findings === null ? "—" : stats.findings;
+  document.getElementById("stat-cves").textContent = stats.cves === null ? "—" : stats.cves;
+  document.getElementById("stat-health").textContent = stats.health === null ? "—" : stats.health + "%";
+  document.getElementById("stat-gpo").textContent = stats.gpo === null ? "—" : stats.gpo + "%";
+}
+
+function updateModeDisplay() {
+  const icon = document.getElementById("mode-icon");
+  const label = document.getElementById("mode-label");
+  const detail = document.getElementById("mode-detail");
+  const offline = document.getElementById("offline-badge");
+  if (ollamaState === "available") {
+    icon.textContent = "🧠";
+    label.textContent = "Local LLM (" + OLLAMA_MODEL + ")";
+    detail.textContent = "Ollama connected · model available";
+    if (offline) offline.textContent = "✅ No internet required";
+  } else if (ollamaState === "checking") {
+    icon.textContent = "⏳";
+    label.textContent = "Checking local AI…";
+    detail.textContent = "Looking for Ollama and " + OLLAMA_MODEL;
+    if (offline) offline.textContent = "✅ Local retrieval remains available";
+  } else if (ollamaState === "missing-model") {
+    icon.textContent = "🔍";
+    label.textContent = "Local Search";
+    detail.textContent = "Ollama connected · " + OLLAMA_MODEL + " is not installed";
+    if (offline) offline.textContent = "✅ Using offline local retrieval";
+  } else if (ollamaState === "unavailable") {
+    icon.textContent = "🔍";
+    label.textContent = "Local Search";
+    detail.textContent = "Ollama unavailable · using local retrieval";
+    if (offline) offline.textContent = "✅ No internet required";
+  } else {
+    icon.textContent = "🔍";
+    label.textContent = "Local Search";
+    detail.textContent = "Ollama disabled · using local retrieval";
+    if (offline) offline.textContent = "✅ 100% offline capable";
+  }
+}
+
+async function checkOllamaAvailability() {
+  if (!USE_OLLAMA) {
+    ollamaState = "disabled";
+    updateModeDisplay();
+    return;
+  }
+
+  ollamaState = "checking";
+  updateModeDisplay();
+  try {
+    const response = await fetchWithTimeout(OLLAMA_TAGS_URL, { method: "GET" }, OLLAMA_TIMEOUT_MS);
+    if (!response.ok) throw new Error("Ollama " + response.status);
+    const data = await response.json();
+    ollamaState = ollamaModelAvailable(data.models, OLLAMA_MODEL) ? "available" : "missing-model";
+  } catch (error) {
+    ollamaState = "unavailable";
+  }
+  updateModeDisplay();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DATA SOURCE — Snapshot / Upload / Live Pipeline
+// ═══════════════════════════════════════════════════════════
+
+let currentSource = "snapshot";
+
+async function switchDataSource(source) {
+  currentSource = source;
+  const freshnessEl = document.getElementById("freshness");
+  const uploadStatus = document.getElementById("uploadStatus");
+  const fileInfo = document.getElementById("fileInfo");
+
+  if (source === "live") {
+    await loadLivePipeline();
+    freshnessEl.style.display = "";
+    updateFreshnessIndicator();
+    if (uploadStatus) uploadStatus.textContent = "🔄 Live";
+    if (uploadStatus) uploadStatus.className = "status loaded";
+    if (fileInfo) fileInfo.textContent = "Cross-tool pipeline data";
+    clippySay("Live pipeline connected. I can see findings, assets, and remediations.");
+  } else if (source === "upload") {
+    freshnessEl.style.display = "none";
+    if (!uploadedData) {
+      if (uploadStatus) uploadStatus.textContent = "";
+      if (uploadStatus) uploadStatus.className = "status";
+      if (fileInfo) fileInfo.textContent = "No file loaded";
+    } else {
+      knowledge = uploadedKnowledge;
+      extractStats(knowledge);
+    }
+  } else {
+    // snapshot
+    freshnessEl.style.display = "";
+    updateFreshnessIndicator();
+    if (!uploadedData) {
+      if (uploadStatus) uploadStatus.textContent = "";
+      if (uploadStatus) uploadStatus.className = "status";
+      if (fileInfo) fileInfo.textContent = "Knowledge snapshot loaded";
+    }
+    knowledge = window._snapshotKnowledge || knowledge;
+    extractStats(knowledge);
+  }
+}
+
+async function loadLivePipeline() {
+  try {
+    const [storage, contract] = await Promise.all([storageAdapterPromise, contractModulePromise]);
+    const [findings, assets, remediations, validated, verified] = await Promise.all([
+      storage.readCollection(KEYS.IMPORTED_FINDINGS),
+      storage.readCollection(KEYS.IMPORTED_ASSETS),
+      storage.readCollection(KEYS.REMEDIATION_QUEUE),
+      storage.readCollection(KEYS.VALIDATED_REMEDIATIONS),
+      storage.readCollection(KEYS.VERIFIED_QUEUE),
+    ]);
+
+    liveFindings = validateSuiteRecords(findings, contract && contract.validateFinding, 'findings');
+    liveAssets = validateSuiteRecords(assets, contract && contract.validateAsset, 'assets');
+    liveRemediations = validateSuiteRecords(remediations, contract && contract.validateRemediation, 'remediations');
+    liveVerifications = validateSuiteRecords(validated.concat(verified), contract && contract.validateVerification, 'verifications');
+
+    // Build knowledge from live data
+    let md = "# AskClippy Knowledge — Live Pipeline\n## Overview\n";
+    md += "- " + liveFindings.length + " findings, " + liveAssets.length + " assets\n";
+    md += "- " + liveRemediations.length + " pending remediations, " + liveVerifications.length + " verified\n\n";
+
+    md += "## Assets\n";
+    for (const a of (liveAssets || []).slice(0, 200)) {
+      const name = a.hostname || a.name || a.ip || "?";
+      const os = a.os || "?";
+      const ip = a.ip || "?";
+      md += "- " + name + " (OS:" + os + ", IP:" + ip + ")\n";
+    }
+
+    md += "\n## Findings\n";
+    for (const f of (liveFindings || []).slice(0, 300)) {
+      const cve = f.cve || "?";
+      const check = f.check || f.name || "?";
+      const sev = f.severity || "Medium";
+      const asset = f.asset || f.hostname || "?";
+      const kevTag = f.kev ? " [KEV]" : "";
+      const state = f.state || "Active";
+      md += "- " + cve + ": " + check + " | " + sev + " | " + asset + " | " + state + kevTag + "\n";
+    }
+
+    md += "\n## Remediation Queue\n";
+    for (const r of (liveRemediations || []).slice(0, 100)) {
+      const cve = r.cve || "?";
+      const status = r.status || "pending";
+      const assets = uniqueNonEmpty([...(r.assets || []), ...(r.targets || []), r.asset, r.hostname]);
+      md += "- " + cve + " → " + status + " on " + (assets.length ? assets.join(", ") : "?") + "\n";
+    }
+    md += "\n## Verified Remediations\n";
+    for (const v of (liveVerifications || []).slice(0, 100)) {
+      const cve = v.cve || "?";
+      md += "- " + cve + " verified\n";
+    }
+
+    knowledge = md;
+    liveLastUpdated = new Date().toISOString();
+    extractStats(md);
+    updateFreshnessIndicator();
+  } catch(e) {
+    knowledge = "";
+    clippySay("Could not load live pipeline data: " + e.message);
+  }
+}
+
+function validateSuiteRecords(records, validator, label) {
+  const { validRecords, rejected } = filterSuiteRecords(records, validator);
+  if (rejected > 0) {
+    console.warn('[AskClippy] Shared contract rejected ' + rejected + ' ' + label + ' record(s)');
+  }
+  return validRecords;
+}
+
+function updateFreshnessIndicator() {
+  const el = document.getElementById("freshness");
+  const dot = el ? el.querySelector(".dot") : null;
+  const label = document.getElementById("freshnessLabel");
+  if (!el || !label) return;
+
+  if (currentSource === "live") {
+    el.style.display = "";
+    if (liveLastUpdated) {
+      const age = Math.floor((Date.now() - new Date(liveLastUpdated).getTime()) / 60000);
+      if (age < 5) { dot.className = "dot live"; label.textContent = "Live (now)"; }
+      else if (age < 60) { dot.className = "dot live"; label.textContent = "Live (" + age + "m ago)"; }
+      else { dot.className = "dot stale"; label.textContent = "Stale (" + Math.floor(age/60) + "h ago)"; }
+    } else {
+      dot.className = "dot offline";
+      label.textContent = "No data yet";
+    }
+  } else if (currentSource === "snapshot") {
+    el.style.display = "";
+    dot.className = "dot live";
+    label.textContent = "Snapshot loaded";
+  } else {
+    el.style.display = "none";
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FILE UPLOAD — Drop Vulnerability Scanner CSV / JSON
+// ═══════════════════════════════════════════════════════════
+
+function handleFileUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const status = document.getElementById("uploadStatus");
+  const info = document.getElementById("fileInfo");
+
+  if (file.size > MAX_UPLOAD_BYTES) {
+    status.textContent = "⚠️ File too large";
+    status.className = "status";
+    info.textContent = "Maximum upload size is 10 MB";
+    event.target.value = "";
+    clippySay("That file is too large. Please use a file under 10 MB.");
+    return;
+  }
+
+  currentSource = "upload";
+  document.getElementById("dataSource").value = "upload";
+  document.getElementById("freshness").style.display = "none";
+
+  const reader = new FileReader();
+  status.textContent = "⏳ Processing...";
+  status.className = "status processing";
+  info.textContent = file.name + " (" + (file.size / 1024).toFixed(0) + " KB)";
+  clippySay("Processing " + file.name + "...");
+
+  reader.onload = function(e) {
+    const text = e.target.result;
+    if (file.name.endsWith(".json")) {
+      try { parseJSONUpload(text, file.name); }
+      catch(err) { status.textContent = "⚠️ Invalid JSON"; status.className = "status"; }
+    } else {
+      try { parseCSVUpload(text, file.name); }
+      catch(err) { status.textContent = "⚠️ Parse error"; status.className = "status"; }
+    }
+  };
+  reader.onerror = function() {
+    status.textContent = "⚠️ Could not read file";
+    status.className = "status";
+  };
+  reader.readAsText(file);
+}
+
+function parseJSONUpload(text, filename) {
+  const data = JSON.parse(text);
+  uploadedData = data;
+  // Convert to knowledge markdown
+  const md = jsonToKnowledge(data, filename);
+  uploadedKnowledge = md;
+  knowledge = md;
+  extractStats(md);
+  document.getElementById("uploadStatus").textContent = "✅ " + (data.assets ? data.assets.length : "?") + " assets loaded";
+  document.getElementById("uploadStatus").className = "status loaded";
+  document.getElementById("placeholder").style.display = "none";
+  addMessage("ai", "✅ Loaded **" + filename + "** — " + knowledge.split("\n").filter(l => l.startsWith("- ")).length + " data points. Ask me anything!");
+  clippySay("Data loaded! What do you want to know?");
+}
+
+function parseCSVUpload(text, filename) {
+  const records = parseCSVRecords(text, MAX_UPLOAD_RECORDS + 2);
+  if (records.length < 2) throw new Error("Empty CSV");
+  const headers = records[0].map(h => h.trim().toLowerCase());
+  const truncated = records.length > MAX_UPLOAD_RECORDS + 1;
+  const rows = records.slice(1, MAX_UPLOAD_RECORDS + 1).map(vals => {
+    const row = {};
+    headers.forEach((h, i) => row[h] = (vals[i] || "").trim());
+    return row;
+  });
+  uploadedData = { rows, headers };
+  // Build knowledge from CSV
+  const md = csvToKnowledge(rows, headers, filename);
+  uploadedKnowledge = md;
+  knowledge = md;
+  extractStats(md);
+  document.getElementById("uploadStatus").textContent = "✅ " + rows.length + " rows loaded" + (truncated ? " (limit reached)" : "");
+  document.getElementById("uploadStatus").className = "status loaded";
+  document.getElementById("placeholder").style.display = "none";
+  addMessage("ai", "✅ Loaded **" + filename + "** (" + rows.length + " rows). Ask me about your scan data!");
+  clippySay("CSV loaded! What should I look up?");
+}
+
+// ── Convert uploaded data to knowledge markdown ──────────
+function jsonToKnowledge(data, filename) {
+  let md = "# AskClippy Knowledge — " + filename + "\n## Overview\n";
+  const assets = data.assets || data.hosts || [];
+  const findings = data.findings || data.vulnerabilities || [];
+  const cves = data.cves || {};
+
+  md += "- " + assets.length + " assets, " + findings.length + " findings\n\n";
+  md += "## Assets\n";
+  for (const a of assets.slice(0, 200)) {
+    const name = a.hostname || a.name || a.ip || "?";
+    const os = a.os || "?";
+    const ip = a.ip || "?";
+    const sev = a.severity || "";
+    md += "- " + name + " (" + os + ", " + ip + ")" + (sev ? " [" + sev + "]" : "") + "\n";
+  }
+  if (assets.length > 200) md += "- ...and " + (assets.length - 200) + " more assets\n";
+  md += "\n## Findings\n";
+  for (const f of findings.slice(0, 300)) {
+    const cve = f.cve || f.plugin_id || "?";
+    const name = f.name || f.title || "?";
+    const sev = f.severity || f.risk || "Medium";
+    const host = f.host || f.ip || f.asset || "?";
+    md += "- " + cve + ": " + name + " | " + sev + " | " + host + "\n";
+  }
+  return md;
+}
+
+function csvToKnowledge(rows, headers, filename) {
+  let md = "# AskClippy Knowledge — " + filename + "\n## Overview\n- " + rows.length + " records\n\n## Data\n";
+  for (const row of rows.slice(0, 300)) {
+    const vals = Object.entries(row).map(([k,v]) => k + ": " + v).join(" | ");
+    md += "- " + vals + "\n";
+  }
+  return md;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  QUERY ENGINE — Structured Retrieval + LLM fallback
+// ═══════════════════════════════════════════════════════════
+
+let lastFilterSpec = null;
+let lastRetrievalMode = null; // 'structured' | 'keyword_fallback'
+
+async function queryAI(question) {
+  // Step 1: Try structured retrieval (two-step approach)
+  if (currentSource === "live") {
+    const structured = structuredRetrieval(question);
+    if (structured) {
+      lastFilterSpec = structured.filterSpec;
+      lastRetrievalMode = 'structured';
+      return structured;
+    }
+    // Fall through to keyword if structured doesn't match
+    lastRetrievalMode = 'keyword_fallback';
+  }
+
+  // Step 2: LLM-based retrieval (if Ollama available)
+  if (shouldUseOllama(currentSource, USE_OLLAMA, ollamaState)) {
+    try {
+      const result = await llmStructuredRetrieval(question);
+      if (result) return result;
+    } catch(e) {}
+  }
+
+  // Step 3: Fall back to keyword search
+  lastRetrievalMode = 'keyword_fallback';
+  return keywordSearch(question);
+}
+
+// ── Structured Retrieval: parse question → filter spec → execute locally ──
+function structuredRetrieval(question) {
+  const filterSpec = parseStructuredQuery(question);
+
+  if (!filterSpec) return null;
+
+  // Execute filter and build answer
+  try {
+    const result = executeFilter(filterSpec);
+    return {
+      answer: result.answer,
+      sources: result.sources,
+      filterSpec: filterSpec,
+      matchedCount: result.matchedCount
+    };
+  } catch(e) {
+    return null;
+  }
+}
+
+function executeFilter(spec) {
+  let matches = [];
+  let answer = "";
+  let sources = [];
+  let matchedCount = 0;
+
+  if (spec.entity === "findings") {
+    matches = liveFindings.filter(f => {
+      if (spec.kev && !f.kev) return false;
+      if (spec.severity && spec.severity.length > 0 && !spec.severity.includes(f.severity)) return false;
+      if (spec.state && spec.state.length > 0 && !spec.state.includes(f.state)) return false;
+      if (spec.cve && (!f.cve || f.cve !== spec.cve)) return false;
+      if (spec.deployed) {
+        const rem = liveRemediations.find(r => r.cve === f.cve);
+        if (!rem || rem.status !== 'deployed') return false;
+      }
+      if (spec.unverified) {
+        const rem = liveRemediations.find(r => r.cve === f.cve);
+        if (!rem || rem.status !== 'deployed' || rem.verifiedAt) return false;
+      }
+      return true;
+    }).slice(0, spec.limit || 50);
+
+    matchedCount = matches.length;
+    if (matches.length > 0) {
+      answer = "**Findings (" + matches.length + "):**\n";
+      matches.forEach(f => {
+        const kevTag = f.kev ? " 🛡️KEV" : "";
+        answer += "- " + (f.cve || "?") + ": " + (f.check || f.name || "?") + " | " + (f.severity || "?") + " | " + (f.asset || "?") + kevTag + "\n";
+      });
+      sources = matches.map(f => ({
+        type: "cve",
+        cve: f.cve,
+        label: f.cve,
+        url: "https://mrdchiang.github.io/shieldview/#/findings?filter=" + encodeURIComponent(f.cve || "")
+      }));
+    } else {
+      answer = "No findings matched the filter.";
+    }
+  }
+  else if (spec.entity === "assets") {
+    matches = liveAssets.filter(a => {
+      if (spec.eol) {
+        // Simple EOL detection: check OS string for old versions
+        const os = (a.os || "").toLowerCase();
+        if (!os.includes("2012") && !os.includes("2016") && !os.includes("2008") && !os.includes("7") && !os.includes("14.04") && !os.includes("16.04")) return false;
+      }
+      if (spec.has_critical_cve) {
+        const hasCrit = liveFindings.some(f => f.asset === a.hostname && f.severity === "Critical" && f.state === "Active");
+        if (!hasCrit) return false;
+      }
+      if (spec.health && spec.health === "critical") {
+        // Assume health score < 50 is critical
+        const score = a.healthScore || a.score || 100;
+        if (score >= 50) return false;
+      }
+      return true;
+    }).slice(0, spec.limit || 50);
+
+    matchedCount = matches.length;
+    if (matches.length > 0) {
+      answer = "**Assets (" + matches.length + "):**\n";
+      matches.forEach(a => {
+        const eolTag = spec.eol ? " 🪦EOL" : "";
+        answer += "- " + (a.hostname || a.name || "?") + " (OS:" + (a.os || "?") + ", IP:" + (a.ip || "?") + ")" + eolTag + "\n";
+      });
+      sources = matches.map(a => ({
+        type: "asset",
+        hostname: a.hostname || a.name,
+        label: a.hostname || a.name || "?",
+        url: "https://mrdchiang.github.io/thevalidator/#/asset/" + encodeURIComponent(a.hostname || a.name || "")
+      }));
+    } else {
+      answer = "No assets matched the filter.";
+    }
+  }
+  else if (spec.entity === "remediations") {
+    if (spec.aggregate === "rate") {
+      const total = liveRemediations.length;
+      const completed = liveRemediations.filter(r => r.status === 'deployed' || r.status === 'verified' || r.status === 'completed').length;
+      const rate = total > 0 ? Math.round(completed / total * 100) : 0;
+      answer = "**Overall Remediation Rate:** " + rate + "%\n- " + completed + " completed out of " + total + " total remediations\n- " + liveRemediations.filter(r => r.status === 'pending').length + " still pending";
+      sources = [{ type: "remediation", label: "RemFlow Pipeline", url: "https://mrdchiang.github.io/remflow/#/pipeline" }];
+      matchedCount = total;
+    } else {
+      matches = liveRemediations.filter(r => {
+        if (spec.state && spec.state.length > 0) {
+          if (spec.state.includes("verified")) return r.verifiedAt || r.status === 'verified';
+          return spec.state.includes(r.status);
+        }
+        if (spec.cve && r.cve !== spec.cve) return false;
+        return true;
+      }).slice(0, spec.limit || 50);
+
+      matchedCount = matches.length;
+      if (matches.length > 0) {
+        answer = "**Remediations (" + matches.length + "):**\n";
+        matches.forEach(r => {
+          answer += "- " + (r.cve || "?") + " → " + (r.status || "?") + " on " + (r.hostname || "?") + "\n";
+        });
+        sources = matches.map(r => ({
+          type: "remediation",
+          cve: r.cve,
+          label: r.cve || "?",
+          url: "https://mrdchiang.github.io/remflow/#/remediations?cve=" + encodeURIComponent(r.cve || "")
+        }));
+      } else {
+        answer = "No remediations matched the filter.";
+      }
+    }
+  }
+
+  return { answer, sources, matchedCount };
+}
+
+// ── LLM Structured Retrieval: prompt model for JSON filter spec ──
+async function llmStructuredRetrieval(question) {
+  try {
+    const prompt = `You are a query parser. Output ONLY valid JSON (no markdown, no explanation) in this exact format:
+{"entity":"findings|assets|remediations","severity":["Critical","High","Medium","Low"],"kev":true|false,"team":["teamname"],"state":["Active","Fixed","pending","deployed"],"age_gt_days":30,"limit":50,"aggregate":"rate"|null,"eol":true|false,"has_critical_cve":true|false,"deployed":true|false,"unverified":true|false,"cve":"CVE-YYYY-NNNN"|null}
+
+Use ONLY these entities and fields. If you can't parse, output: {"error":"cannot parse"}
+
+Question: ${question}
+
+JSON:`;
+
+    const resp = await fetchWithTimeout(OLLAMA_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: OLLAMA_MODEL,
+        prompt: prompt,
+        stream: false,
+        options: { temperature: 0, num_predict: 256 }
+      }),
+    }, OLLAMA_TIMEOUT_MS);
+
+    if (!resp.ok) throw new Error("Ollama " + resp.status);
+    const data = await resp.json();
+    let jsonStr = (data.response || "").trim();
+
+    // Strip markdown code fences if present
+    jsonStr = jsonStr.replace(/```json\s*/gi, "").replace(/```\s*$/g, "").trim();
+
+    let spec;
+    try {
+      spec = JSON.parse(jsonStr);
+    } catch(e) {
+      // Retry once with error appended
+      const retryPrompt = prompt + "\nERROR in your previous JSON: " + e.message + "\nFix it and output ONLY valid JSON:\n";
+      const retryResp = await fetchWithTimeout(OLLAMA_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: OLLAMA_MODEL,
+          prompt: retryPrompt,
+          stream: false,
+          options: { temperature: 0, num_predict: 256 }
+        }),
+      }, OLLAMA_TIMEOUT_MS);
+      if (!retryResp.ok) throw new Error("Retry failed");
+      const retryData = await retryResp.json();
+      let retryStr = (retryData.response || "").trim().replace(/```json\s*/gi, "").replace(/```\s*$/g, "").trim();
+      try {
+        spec = JSON.parse(retryStr);
+      } catch(e2) {
+        // LLM failed — fall back to keyword search
+        lastRetrievalMode = 'keyword_fallback';
+        return null;
+      }
+    }
+
+    if (spec.error || !spec.entity) {
+      lastRetrievalMode = 'keyword_fallback';
+      return null;
+    }
+
+    lastFilterSpec = spec;
+    lastRetrievalMode = 'structured';
+
+    // Execute the filter spec
+    const result = executeFilter(spec);
+    return {
+      answer: result.answer,
+      sources: result.sources,
+      filterSpec: spec,
+      matchedCount: result.matchedCount
+    };
+  } catch(e) {
+    ollamaState = "unavailable";
+    updateModeDisplay();
+    return null;
+  }
+}
+
+// ── Keyword Search (fallback) ──
+async function keywordSearch(question) {
+  const q = question.toLowerCase();
+  if (!knowledge) return { answer: "No knowledge loaded. Upload a scan file or switch to Live Pipeline!", sources: [] };
+  const lines = knowledge.split("\n");
+  let answer = "";
+  let sources = [];
+
+  if (q.includes("critical") && (q.includes("kev") || q.includes("exploit"))) {
+    const cap = captureSection(lines, "Critical KEV CVEs", "All Active CVEs");
+    if (cap) { answer = "**Critical KEV CVEs:**\n" + cap.join("\n"); sources = cap.map(l => ({type:"cve",label:l.match(/CVE-[\d-]+/)?.[0]||"?",url:""})).filter(s=>s.label!=="?"); }
+  }
+  else if (q.includes("health") || q.includes("unhealthy") || q.includes("dc ") || q.includes("domain controller")) {
+    const cap = captureSection(lines, "Assets With Critical Findings", "All Assets");
+    const dcs = (cap || []).filter(l => l.toLowerCase().includes("dc-"));
+    if (dcs.length > 0) { answer = "**Domain Controllers:**\n" + dcs.join("\n"); sources = dcs.map(l => ({type:"asset",label:l.match(/-\s*(\S+)/)?.[1]||"?",url:""})); }
+    else if (cap) { answer = "**Assets With Critical Findings:**\n" + cap.join("\n"); }
+  }
+  else if (q.includes("gpo") || q.includes("compliance")) {
+    const cap = captureSection(lines, "Compliance", "Activity");
+    if (cap) answer = "**Compliance:**\n" + cap.join("\n");
+  }
+  else if (q.includes("executive") || q.includes("summary") || q.includes("overview") || q.includes("posture")) {
+    const ov = captureSection(lines, "Overview", "Compliance");
+    if (ov) answer = "**Overview:**\n" + ov.join("\n");
+  }
+  else if (q.includes("cve")) {
+    const m = q.match(/cve[-\s]*(\d{4}[-\s]*\d+)/i);
+    if (m) {
+      const id = "CVE-" + m[1].replace(/[\s-]/g, "-").replace(/--/g, "-");
+      const hl = lines.filter(l => l.includes(id));
+      if (hl.length > 0) { answer = "**" + id + ":**\n" + hl.join("\n"); sources = [{type:"cve",label:id,url:""}]; }
+    }
+    if (!answer) {
+      const all = captureSection(lines, "All Active CVEs", "Assets With Critical Findings");
+      if (all) {
+        const crit = q.includes("critical") ? all.filter(l => l.includes("Critical")) : all;
+        answer = "**CVEs (" + crit.length + "):**\n" + crit.slice(0, 10).join("\n");
+        if (crit.length > 10) answer += "\n...and " + (crit.length - 10) + " more";
+      }
+    }
+  }
+  else if (q.includes("team") || q.includes("infrastructure") || q.includes("platform")) {
+    const t = captureSection(lines, "Team Health", "Critical KEV CVEs");
+    if (t && t.length > 0) answer = "**Teams:**\n" + t.join("\n");
+  }
+  else if (q.includes("remediation") || q.includes("deploy")) {
+    const a = captureSection(lines, "Activity", "Critical KEV CVEs");
+    if (a) answer = "**Activity:**\n" + a.join("\n");
+  }
+
+  if (!answer && knowledge.length > 100) {
+    const allAssets = captureSection(lines, "All Assets", null);
+    if (allAssets) {
+      answer = "**All Assets (" + allAssets.length + "):**\n" + allAssets.slice(0, 10).join("\n");
+      if (allAssets.length > 10) answer += "\n...and " + (allAssets.length - 10) + " more";
+    }
+  }
+
+  // Cross-tool bridge: check for pending remediations from ShieldView/RemFlow
+  if (!answer && (q.includes("pending") || q.includes("remediation") || q.includes("queue") || q.includes("remflow") || q.includes("deploy"))) {
+    try {
+      const queue = await readRemediationQueueForWrite() || [];
+      const pending = queue.filter(i => i.status === 'pending' || i.status === 'deployed');
+      const storage = await storageAdapterPromise;
+      const validated = await storage.readCollection(KEYS.VALIDATED_REMEDIATIONS);
+      if (pending.length > 0 || validated.length > 0) {
+        answer = "**Cross-Tool Pipeline Status**\n";
+        if (pending.length > 0) {
+          answer += "\n🔄 **Pending/Deployed Remediations:** " + pending.length + "\n";
+          pending.slice(0, 5).forEach(i => {
+            answer += "- " + (i.cve || i.id || "?") + " → " + i.status + "\n";
+          });
+          if (pending.length > 5) answer += "- ...and " + (pending.length - 5) + " more\n";
+        }
+        if (validated.length > 0) {
+          answer += "\n✅ **Verified by TheValidator:** " + validated.length + "\n";
+        }
+        sources = [{type:"remediation",label:"Pipeline",url:""},{type:"remediation",label:"Verified",url:""}];
+      }
+    } catch(e) {}
+  }
+
+  if (!answer) {
+    // Check for remediation action requests
+    if (q.includes("remediate") || q.includes("fix ") || q.includes("queue remediation") || q.includes("deploy fix")) {
+      const cveMatch = q.match(/cve[\s-]*(\d{4}[\s-]*\d+)/i);
+      if (cveMatch) {
+        const cveId = "CVE-" + cveMatch[1].replace(/[\s-]/g, "-").replace(/--/g, "-");
+        const count = await queueRemediation(cveId);
+        if (count > 0) {
+          answer = "✅ **Queued " + cveId + " for remediation** via RemFlow.\nCheck the Launchpad pipeline to track progress.";
+          sources = [{type:"remediation",label:cveId,url:"https://mrdchiang.github.io/remflow/#/remediations?cve="+encodeURIComponent(cveId)}];
+        } else {
+          answer = "⚠️ Could not queue " + cveId + ". Check if it exists in your data.";
+        }
+      } else {
+        answer = "Tell me which CVE to remediate. Try: \"Remediate CVE-2026-12345\"";
+      }
+    }
+  }
+
+  if (!answer) {
+    answer = "I couldn't find a match. Try:\n"
+      + "- \"Which assets have critical KEV vulnerabilities?\"\n"
+      + "- \"Show me health status of domain controllers\"\n"
+      + "- \"What is our GPO compliance rate?\"\n"
+      + "- \"Executive summary of our security posture\"\n"
+      + "- \"Tell me about CVE-2026-10011\"\n"
+      + "- \"List all critical CVEs\"\n"
+      + "- \"Remediate CVE-2026-12345\"\n"
+      + "- \"What's pending in the remediation queue?\"";
+  }
+  return { answer, sources };
+}
+
+// Cross-tool: queue a CVE for remediation via the localStorage bridge
+async function queueRemediation(cveId) {
+  try {
+    const normalizedCve = normalizeCveId(cveId);
+    const allMatchingFindings = (liveFindings || []).filter(f => normalizeCveId(f.cve) === normalizedCve);
+    const matchingFindings = allMatchingFindings.filter(f => (f.state || 'Active') === 'Active');
+    const matchingRemediation = (liveRemediations || []).find(r => normalizeCveId(r.cve) === normalizedCve);
+    const assets = uniqueNonEmpty([
+      ...matchingFindings.map(f => f.asset || f.hostname),
+      ...((matchingRemediation && matchingRemediation.assets) || []),
+      ...((matchingRemediation && matchingRemediation.targets) || []),
+      matchingRemediation && (matchingRemediation.asset || matchingRemediation.hostname)
+    ]);
+    if (matchingFindings.length === 0 && !matchingRemediation) return 0;
+    if (assets.length === 0) return 0;
+
+    const sourceFindingIds = uniqueNonEmpty(matchingFindings.map(f => f.id || f.findingId));
+    const sourceFindingIdentityKeys = uniqueNonEmpty(matchingFindings.map(findingIdentityKey));
+    const remediationKey = matchingRemediation?.remediationKey || ('AskClippy|' + normalizedCve + '|' + sourceFindingIdentityKeys.slice().sort().join('~'));
+    const queue = await readRemediationQueueForWrite();
+    if (!queue) return 0;
+    const duplicate = queue.some(i => {
+      if (i.remediationKey && i.remediationKey === remediationKey) return true;
+      const existingKeys = uniqueNonEmpty([...(i.sourceFindingIdentityKeys || []), ...((i.findings || []).map(f => f.identityKey))]);
+      return normalizeCveId(i.cve) === normalizedCve && existingKeys.length > 0 && sourceFindingIdentityKeys.some(k => existingKeys.includes(k));
+    });
+    if (duplicate) return 0;
+
+    const now = new Date().toISOString();
+    const item = {
+      id: 'AC-' + normalizedCve + '-' + Date.now(),
+      remediationKey: remediationKey,
+      cve: normalizedCve,
+      name: matchingRemediation?.name || matchingRemediation?.title || matchingFindings[0]?.check || normalizedCve,
+      assets: assets,
+      targets: assets,
+      targetCount: assets.length,
+      hostname: assets[0],
+      status: 'pending',
+      severity: matchingRemediation?.severity || matchingFindings[0]?.severity || 'High',
+      queuedAt: now,
+      createdAt: now,
+      queuedBy: 'AskClippy',
+      source: 'AskClippy',
+      solution: matchingRemediation?.solution || matchingFindings[0]?.solution || '',
+      sourceFindingIds: sourceFindingIds,
+      sourceFindingIdentityKeys: sourceFindingIdentityKeys,
+      findings: matchingFindings.map(f => ({
+        findingId: f.id || f.findingId || null,
+        identityKey: findingIdentityKey(f),
+        asset: f.asset || f.hostname || '',
+        cve: f.cve,
+        check: f.check || f.name || '',
+        port: f.port || '',
+        pluginId: f.pluginId || '',
+        state: f.state || ''
+      }))
+    };
+    if (!isCanonicalRemediation(item)) return 0;
+    const nextQueue = queue.concat([item]);
+    if (!await persistRemediationQueueSafely(nextQueue, item)) return 0;
+    return 1;
+  } catch(e) { return 0; }
+}
+// ═══════════════════════════════════════════════════════════
+//  CHAT UI
+// ═══════════════════════════════════════════════════════════
+
+function sanitizeCitationUrl(value) {
+  try {
+    const url = new URL(String(value || ""), location.href);
+    if (url.protocol !== "https:" || url.hostname !== "mrdchiang.github.io") return "";
+    return url.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+  } catch (error) {
+    return "";
+  }
+}
+
+function addMessage(role, content, sources, filterSpec) {
+  const el = document.createElement("div");
+  el.className = "msg " + role;
+  if (role === "user") {
+    el.textContent = content;
+  } else {
+    // Sanitize: escape HTML entities to prevent XSS from uploaded CSV/JSON data
+    const safe = content.replace(/[&<>"']/g, function(m) {
+      if (m === '&') return '&amp;';
+      if (m === '<') return '&lt;';
+      if (m === '>') return '&gt;';
+      if (m === '"') return '&quot;';
+      if (m === "'") return '&#39;';
+      return m;
+    });
+    let html = '<div class="label">📎 AskClippy</div><div class="answer">' + safe + "</div>";
+
+    // Source citations with deep links
+    if (sources && sources.length > 0) {
+      let citesHtml = '<div class="sources">Sources: ';
+      sources.forEach(s => {
+        if (typeof s === 'string') {
+          citesHtml += '<span class="src">' + s.replace(/[&<>"']/g, function(m) {
+            if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;';
+            if (m === '"') return '&quot;'; if (m === "'") return '&#39;'; return m;
+          }) + "</span> ";
+        } else if (s && s.url) {
+          const cls = s.type === 'cve' ? 'cite-link cve-link' : s.type === 'asset' ? 'cite-link asset-link' : 'cite-link remediation-link';
+          const label = (s.label || '').replace(/[&<>"']/g, function(m) {
+            if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;';
+            if (m === '"') return '&quot;'; if (m === "'") return '&#39;'; return m;
+          });
+          const safeUrl = sanitizeCitationUrl(s.url);
+          if (safeUrl) {
+            const toolLabel = s.type === 'cve' ? 'ShieldView' : s.type === 'asset' ? 'TheValidator' : 'RemFlow';
+            citesHtml += '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="' + cls + '" title="Open in ' + toolLabel + '">' + label + '</a>\n';
+          }
+        }
+      });
+      citesHtml += '</div>';
+      html += citesHtml;
+    }
+
+    // How I found this — collapsible filter spec panel
+    if (filterSpec) {
+      const specJson = JSON.stringify(filterSpec, null, 2);
+      html += '<details class="how-i-found"><summary>🔍 How I found this</summary><div class="filter-json">' + specJson.replace(/[&<>"']/g, function(m) {
+        if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;';
+        if (m === '"') return '&quot;'; if (m === "'") return '&#39;'; return m;
+      }) + '</div></details>';
+    } else if (lastRetrievalMode === 'keyword_fallback') {
+      html += '<details class="how-i-found"><summary>🔍 How I found this</summary><div class="fallback-notice">⚠️ Used keyword search (structured filter not available). Switch to Live Pipeline for structured retrieval.</div></details>';
+    }
+
+    el.innerHTML = html;
+  }
+  document.getElementById("messages").appendChild(el);
+  el.scrollIntoView({ behavior: "smooth" });
+}
+
+function showLoading() {
+  const el = document.createElement("div");
+  el.className = "msg ai"; el.id = "loading-msg";
+  el.innerHTML = '<div class="label">📎 AskClippy</div><div class="answer loading">Thinking</div>';
+  document.getElementById("messages").appendChild(el);
+  el.scrollIntoView({ behavior: "smooth" });
+  clippyThink();
+}
+
+function removeLoading() {
+  const el = document.getElementById("loading-msg");
+  if (el) el.remove();
+  clippyStop();
+  setTimeout(clippyTap, 300);
+}
+
+async function ask(question) {
+  document.getElementById("input").value = question;
+  await send();
+}
+
+async function send() {
+  const input = document.getElementById("input");
+  const btn = document.getElementById("sendBtn");
+  const text = input.value.trim();
+  if (!text) return;
+  document.getElementById("placeholder").style.display = "none";
+  addMessage("user", text);
+  input.value = "";
+  btn.disabled = true;
+  showLoading();
+  try {
+    const result = await queryAI(text);
+    removeLoading();
+    addMessage("ai", result.answer, result.sources, result.filterSpec || lastFilterSpec);
+    clippyReactToAnswer(result.answer, text);
+  } catch(e) {
+    removeLoading();
+    addMessage("ai", "⚠️ Error: " + e.message);
+    clippySad();
+  }
+  btn.disabled = false;
+  input.focus();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ANIMATED CLIPPY
+// ═══════════════════════════════════════════════════════════
+
+const clippyPhrases = [
+  "It looks like you're trying to find a vulnerability...",
+  "Scanning your assets...",
+  "I know things about endpoints.",
+  "Have you tried asking about critical CVEs?",
+  "I'm not a paperclip, I'm your IT assistant.",
+  "I've read the findings so you don't have to.",
+  "Drop a CSV file to load your scan data.",
+  "I can tell you about compliance too.",
+  "Click me for a suggestion!",
+  "I may be small, but I know your network.",
+  // ── Pop culture & meme references ──
+  "I'll be back. *loading knowledge base*",
+  "Get to the chopper! ...of findings, that is.",
+  "That's gonna be a no from me, dawg.",
+  "This is the way.",
+  "To infinity... and your GPO compliance!",
+  "One does not simply remediate all CVEs.",
+  "I find your lack of patches disturbing.",
+  "You shall not pass... this audit without me.",
+  "Why so serious? Let's fix some vulnerabilities.",
+  "It's over, Anakin. I have the high ground... of endpoint health.",
+  "Hello there. — General Clippy!",
+  "I'm not locked in here with you. You're locked in here with ME. *data joke*",
+  "The call was coming from inside the house! ...it was a DNS issue.",
+  "Winter is coming. Patch your servers.",
+  "I've got a bad feeling about this CVE.",
+  "I'm gonna make him an offer he can't refuse. *deploys fix*",
+  "Life finds a way. ...so do zero-days.",
+  "You're gonna need a bigger firewall.",
+  "They're taking the hobbits to Isengard! ...wait, wrong data.",
+  "To be fair, you have to have a very high IQ to understand GPO compliance.",
+  "I am the Senate. ...of vulnerability management.",
+  "I don't always test my patches, but when I do, I do it in production.",
+  "The fitness gram pacer test is a multi-stage... *gets paged*",
+  "So I started blasting... patches at the endpoints.",
+  "I used to be an adventurer like you, then I took an arrow to the... *checks logs* ...it was an unpatched vuln.",
+  "I'm something of a scientist myself. — *looks at scan data*",
+  "Everybody liked that. *marks CVE as fixed*",
+  "This is fine. *everything is on fire*",
+  "It's free real estate. — *for threat actors*",
+  "You get a patch! And YOU get a patch! EVERYBODY GETS A PATCH!",
+  "That's what she said. — *about the firewall rule*",
+  "I understood that reference.",
+  "I'm baby. *cries in critical CVE*",
+  "No thoughts, head empty. *just server logs*",
+  "Main character energy. *runs vulnerability scan*",
+  "It's giving... compliance issue.",
+  "Slay. *remediates 50 findings*",
+  "I said what I said. *the logs are clear*",
+  "The audacity... of this endpoint.",
+  "Bet. *deploys fix*",
+  "Living rent free in your firewall.",
+  "Period. *closes ticket*",
+  "You're not wrong, Walter, you're just an asshole. — *about outdated SSL*",
+  "My name is Inigo Montoya. You killed my patch cycle. Prepare to die.",
+  "I'll have what she's having. *points at compliant asset*",
+  "You can't handle the truth! ...about your endpoint health.",
+  "Keep your friends close, but your patched servers closer.",
+  "Frankly, my dear, I don't give a damn. *about false positives*",
+  "There's no place like 127.0.0.1.",
+  "Houston, we have a problem. *critical CVE detected*",
+  "This is the hill I will die on. *refuses to accept risk*",
+  "We're gonna need a bigger boat. *for this vulnerability backlog*",
+];
+
+let clippyAutoTimer = null;
+let clippyTimer = null;
+let clippyBubbleTimer = null;
+
+function initClippy() {
+  placeClippyBubble();
+  initClippyDrag().catch(function(){});
+  initClippyDoubleClick();
+  // First wake-up
+  setTimeout(clippyWakeUp, 500);
+  // Wake-up handled by clippyWakeUp()
+  // Auto-quote rotation every 25-45 seconds
+  scheduleNextAutoQuote();
+}
+
+function placeClippyBubble() {
+  const dock = document.getElementById('clippy-dock');
+  const bubble = document.getElementById('clippy-bubble');
+  const mascot = document.getElementById('clippy-corner');
+  const chat = document.querySelector('.chat-area');
+  const input = document.querySelector('.input-area');
+  if (!dock || !bubble || !mascot || !chat || !input) return;
+
+  if (window.innerWidth <= 768) {
+    if (dock.parentNode !== chat) chat.insertBefore(dock, input);
+    bubble.style.removeProperty('left');
+    bubble.style.removeProperty('right');
+    bubble.style.removeProperty('bottom');
+    bubble.classList.remove('bubble-right');
+    bubble.classList.add('bubble-left');
+  } else if (dock.parentNode !== document.body) {
+    document.body.insertBefore(dock, document.querySelector('script'));
+  }
+}
+
+function scheduleNextAutoQuote() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const delay = 25000 + Math.random() * 20000; // 25-45 seconds
+  if (clippyAutoTimer) clearTimeout(clippyAutoTimer);
+  clippyAutoTimer = setTimeout(() => {
+    clippyRandom();
+    scheduleNextAutoQuote();
+  }, delay);
+}
+
+function syncClippyBubblePosition(el) {
+  const mascot = el || document.getElementById('clippy-corner');
+  const bubble = document.getElementById('clippy-bubble');
+  if (!mascot || !bubble) return;
+
+  if (window.innerWidth <= 768) {
+    placeClippyBubble();
+    return;
+  }
+
+  const gap = window.innerWidth <= 768 ? 22 : 18;
+  const mascotRect = mascot.getBoundingClientRect();
+  const bubbleRect = bubble.getBoundingClientRect();
+  const bubbleWidth = bubbleRect.width || (window.innerWidth <= 768 ? 230 : 360);
+  const bubbleHeight = bubbleRect.height || 70;
+
+  bubble.classList.remove('bubble-left', 'bubble-right');
+  if (mascotRect.left >= bubbleWidth + gap + 12) {
+    bubble.style.left = 'auto';
+    bubble.style.right = Math.max(12, window.innerWidth - mascotRect.left + gap) + 'px';
+    bubble.classList.add('bubble-left');
+  } else {
+    bubble.style.right = 'auto';
+    bubble.style.left = Math.min(window.innerWidth - bubbleWidth - 12, mascotRect.right + gap) + 'px';
+    bubble.classList.add('bubble-right');
+  }
+
+  const desiredBottom = window.innerHeight - mascotRect.bottom + mascotRect.height * 0.52;
+  const maxBottom = Math.max(84, window.innerHeight - bubbleHeight - 12);
+  bubble.style.bottom = Math.max(84, Math.min(maxBottom, desiredBottom)) + 'px';
+}
+
+function clippySay(msg) {
+  const bubble = document.getElementById("clippy-bubble");
+  bubble.textContent = msg;
+  syncClippyBubblePosition();
+  bubble.classList.remove("hidden");
+  clearTimeout(clippyBubbleTimer);
+  clippyBubbleTimer = setTimeout(() => bubble.classList.add("hidden"), 7000);
+}
+
+function clippyThink() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "excited", "confused", "sad", "celebrate", "shake");
+  el.classList.add("thinking");
+  clippySay("Let me search my knowledge base...");
+}
+
+function clippyStop() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("thinking", "excited", "confused", "sad", "celebrate", "shake");
+  el.classList.add("idle");
+}
+
+function clippyTap() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "thinking", "confused", "sad", "shake");
+  el.classList.add("excited");
+  setTimeout(() => { el.classList.remove("excited"); el.classList.add("idle"); }, 1500);
+}
+
+function clippyConfused() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "thinking", "excited", "sad", "celebrate", "shake");
+  el.classList.add("confused");
+  setTimeout(() => { el.classList.remove("confused"); el.classList.add("idle"); }, 2000);
+}
+
+function clippySad() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "thinking", "excited", "confused", "celebrate", "shake");
+  el.classList.add("sad");
+  setTimeout(() => { el.classList.remove("sad"); el.classList.add("idle"); }, 2000);
+}
+
+function clippyCelebrate() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "thinking", "excited", "confused", "sad", "shake");
+  el.classList.add("celebrate");
+  spawnConfetti();
+  setTimeout(() => { el.classList.remove("celebrate"); el.classList.add("idle"); }, 2500);
+}
+
+// Burst of colorful confetti particles
+function spawnConfetti() {
+  const container = document.getElementById("clippy-confetti");
+  if (!container) return;
+  container.innerHTML = '';
+  const colors = ['#dc2626','#16a34a','#533afd','#ea580c','#ca8a04','#7c3aed','#ff66aa'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.left = (Math.random() * 60 - 30) + 'px';
+    p.style.top = (Math.random() * 10) + 'px';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDelay = (Math.random() * 0.5) + 's';
+    p.style.animationDuration = (0.6 + Math.random() * 0.8) + 's';
+    p.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    container.appendChild(p);
+  }
+  setTimeout(() => { if (container) container.innerHTML = ''; }, 2000);
+}
+
+function clippyShake() {
+  const el = document.getElementById("clippy-corner");
+  el.classList.remove("idle", "thinking", "excited", "confused", "sad", "celebrate");
+  el.classList.add("shake");
+  setTimeout(() => { el.classList.remove("shake"); el.classList.add("idle"); }, 1500);
+}
+
+function clippyRandom() {
+  const doMood = Math.random() < 0.8;
+  if (doMood) {
+    const moods = [
+      () => { clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]); clippyTap(); },
+      () => { clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]); clippyConfused(); },
+      () => { clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]); clippyCelebrate(); },
+      () => { clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]); clippyShake(); },
+      () => { clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]); clippyTap(); },
+    ];
+    moods[Math.floor(Math.random() * moods.length)]();
+  } else {
+    clippySay(clippyPhrases[Math.floor(Math.random() * clippyPhrases.length)]);
+    clippyTap();
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+
+loadKnowledge();
+checkOllamaAvailability();
+initClippy();
+
+// ═══ CLIPPY UPGRADE: Context-aware reactions, drag, double-click ═══
+
+// React to answer content
+function clippyReactToAnswer(answer, question) {
+  const reaction = classifyClippyReaction(answer, question);
+
+  // Error / couldn't find
+  if (reaction === 'error') {
+    setTimeout(clippyConfused, 400);
+    return;
+  }
+
+  // Remediation queued
+  if (reaction === 'queued') {
+    setTimeout(() => { clippyCelebrate(); clippySay("Remediation queued! Check the pipeline."); }, 500);
+    return;
+  }
+
+  // Critical findings / bad news
+  if (reaction === 'critical') {
+    setTimeout(() => { clippyShake(); clippySay("Yikes. Those are bad."); }, 500);
+    return;
+  }
+
+  // Good news / compliant / healthy
+  if (reaction === 'good') {
+    setTimeout(() => { clippyCelebrate(); clippySay("Nailed it!"); }, 500);
+    return;
+  }
+
+  // Pipeline / cross-tool status
+  if (reaction === 'pipeline') {
+    setTimeout(() => { clippyTap(); clippySay("Pipeline summary ready."); }, 500);
+    return;
+  }
+
+  // Default: happy tap
+  setTimeout(() => { clippyTap(); clippySay("Answer ready."); }, 400);
+}
+
+// Drag support
+let clippyDrag = { active: false, startX: 0, startY: 0, origX: 0, origY: 0 };
+
+async function initClippyDrag() {
+  const el = document.getElementById('clippy-corner');
+  // A saved desktop position can place Clippy outside a narrow viewport.
+  if (window.innerWidth > 768) {
+    try {
+      const pos = JSON.parse(await Storage.read(KEYS.CLIPPY_POSITION) || '{}');
+      if (pos.right !== undefined) el.style.right = pos.right + 'px';
+      if (pos.bottom !== undefined) el.style.bottom = pos.bottom + 'px';
+    } catch(e) {}
+  }
+  syncClippyBubblePosition(el);
+
+  el.addEventListener('mousedown', function(e) {
+    if (window.innerWidth <= 768) return;
+    clippyDrag.active = true;
+    clippyDrag.startX = e.clientX;
+    clippyDrag.startY = e.clientY;
+    clippyDrag.origRight = parseInt(el.style.right) || parseInt(getComputedStyle(el).right) || 40;
+    clippyDrag.origBottom = parseInt(el.style.bottom) || parseInt(getComputedStyle(el).bottom) || 120;
+    el.classList.add('dragging');
+    // Hide bubble during drag so it doesn't lag behind
+    document.getElementById('clippy-bubble').classList.add('hidden');
+    e.preventDefault();
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (!clippyDrag.active) return;
+    const dx = e.clientX - clippyDrag.startX;
+    const dy = clippyDrag.startY - e.clientY;
+    el.style.right = (clippyDrag.origRight - dx) + 'px';
+    el.style.bottom = (clippyDrag.origBottom + dy) + 'px';
+    syncClippyBubblePosition(el);
+  });
+
+  document.addEventListener('mouseup', function() {
+    if (!clippyDrag.active) return;
+    clippyDrag.active = false;
+    const el = document.getElementById('clippy-corner');
+    el.classList.remove('dragging');
+    // Save position
+    try {
+      Storage.write(KEYS.CLIPPY_POSITION, JSON.stringify({
+        right: parseInt(el.style.right) || 40,
+        bottom: parseInt(el.style.bottom) || 120
+      })).catch(function(){});
+      syncClippyBubblePosition(el);
+    } catch(e) {}
+  });
+
+  window.addEventListener('resize', function() {
+    placeClippyBubble();
+    syncClippyBubblePosition(el);
+  });
+}
+
+// Double-click: dramatic pose
+let clippyLastClick = 0;
+function initClippyDoubleClick() {
+  const el = document.getElementById('clippy-corner');
+  el.addEventListener('click', function(e) {
+    const now = Date.now();
+    if (now - clippyLastClick < 400) {
+      // Double click!
+      clippyLastClick = 0;
+      el.classList.remove('idle', 'thinking', 'excited', 'confused', 'sad', 'celebrate', 'shake');
+      el.classList.add('dramatic');
+      clippySay("I am the Senate. ...of vulnerability management.");
+      setTimeout(() => { el.classList.remove('dramatic'); el.classList.add('idle'); }, 1500);
+      // Clear the single-click handler's timeout
+      if (clippySingleClickTimer) clearTimeout(clippySingleClickTimer);
+    } else {
+      clippyLastClick = now;
+      // Single click will fire clippyRandom via onclick attribute
+    }
+  });
+}
+
+// First-load stretch
+function clippyWakeUp() {
+  const el = document.getElementById('clippy-corner');
+  el.classList.remove('hidden');
+  el.classList.add('stretch');
+  setTimeout(() => {
+    el.classList.remove('stretch');
+    el.classList.add('idle');
+    clippySay("Morning! Ready to scan.");
+  }, 1800);
+}
+</script>
+
+</body>
+</html>
